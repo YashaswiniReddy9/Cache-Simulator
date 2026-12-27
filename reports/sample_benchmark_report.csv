@@ -1,0 +1,4 @@
+Algorithm,Total Hits,Total Misses,Hit Ratio,Evictions,Average Access Cost,Execution Time ms
+LRU,3,5,0.375,3,39.25,0.012
+LFU,3,5,0.375,3,39.25,0.009
+Priority,3,5,0.375,3,39.25,0.011

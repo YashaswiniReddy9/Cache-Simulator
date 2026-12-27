@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CacheLab - Multi-Level Cache Simulator</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+  <aside class="sidebar">
+    <div class="brand"><span class="brand-mark">C</span><div><b>CacheLab</b><small>Simulator</small></div></div>
+    <nav>
+      <button class="nav-link active" data-section="dashboard">Dashboard</button>
+      <button class="nav-link" data-section="configuration">Configuration</button>
+      <button class="nav-link" data-section="visualization">Cache Visualization</button>
+      <button class="nav-link" data-section="trace">Trace Generator</button>
+      <button class="nav-link" data-section="analytics">Analytics</button>
+      <button class="nav-link" data-section="history">Request History</button>
+      <button class="nav-link" data-section="benchmark">Benchmark</button>
+    </nav>
+  </aside>
+
+  <main>
+    <header class="topbar">
+      <div><p class="eyebrow">COMPUTER ARCHITECTURE LAB</p><h1 id="pageTitle">Dashboard</h1></div>
+      <div class="status"><span id="backendStatus"></span><span class="live-dot"></span> Backend Live</div>
+    </header>
+
+    <section id="dashboard" class="page active">
+      <div class="cards">
+        <article class="stat-card"><span>Total Requests</span><strong id="totalRequests">0</strong><small>Processed</small></article>
+        <article class="stat-card green"><span>Hit Ratio</span><strong id="hitRatio">0%</strong><small id="hitCount">0 hits</small></article>
+        <article class="stat-card amber"><span>Miss Ratio</span><strong id="missRatio">0%</strong><small id="missCount">0 misses</small></article>
+        <article class="stat-card blue"><span>L1 / L2 Hits</span><strong><b id="l1Hits">0</b> / <b id="l2Hits">0</b></strong><small>Cache levels</small></article>
+        <article class="stat-card purple"><span>Evictions</span><strong id="evictions">0</strong><small>Replaced entries</small></article>
+        <article class="stat-card"><span>Average Cost</span><strong id="avgCost">0.00</strong><small>Cycles/request</small></article>
+      </div>
+      <div class="grid-two">
+        <article class="panel"><div class="panel-head"><h2>Hit &amp; Miss Distribution</h2></div><canvas id="dashboardRatioChart"></canvas></article>
+        <article class="panel"><div class="panel-head"><h2>Cache Level Activity</h2></div><canvas id="dashboardLevelChart"></canvas></article>
+      </div>
+    </section>
+
+    <section id="configuration" class="page">
+      <article class="panel form-panel">
+        <div class="panel-head"><h2>Cache Configuration</h2><span class="badge">C++ Backend</span></div>
+        <div class="form-grid">
+          <label>L1 Capacity<input id="l1Capacity" type="number" min="10" max="100000" value="64"></label>
+          <label>L2 Capacity<input id="l2Capacity" type="number" min="10" max="100000" value="256"></label>
+          <label>L1 Access Cost<input id="l1Cost" type="number" min="1" value="1"></label>
+          <label>L2 Access Cost<input id="l2Cost" type="number" min="1" value="5"></label>
+          <label>Main Memory Cost<input id="memoryCost" type="number" min="1" value="100"></label>
+          <label>Cache Mode<select id="cacheMode"><option>Inclusive</option><option>Exclusive</option></select></label>
+          <label>Replacement Policy<select id="policy"><option>LRU</option><option>LFU</option><option>Priority</option></select></label>
+        </div>
+        <button id="startSimulation" class="primary">Start Simulation</button>
+      </article>
+    </section>
+
+    <section id="visualization" class="page">
+      <div class="controls">
+        <button id="pauseButton" class="secondary">Pause</button>
+        <button id="resumeButton" class="secondary">Resume</button>
+        <button id="stepButton" class="secondary">Next Request</button>
+        <button id="runAllButton" class="primary">Run All Requests</button>
+        <button id="resetButton" class="danger">Reset</button>
+      </div>
+      <div class="progress-row"><span id="progressText">0 / 0 requests</span><div class="progress"><div id="progressBar"></div></div></div>
+      <div class="operation-banner" id="operationBanner">Configure a trace, then start a simulation.</div>
+      <div class="grid-two cache-grid">
+        <article class="panel"><div class="panel-head"><h2>L1 Cache</h2><span id="l1Size">0 / 64</span></div><div id="l1Entries" class="entries"></div></article>
+        <article class="panel"><div class="panel-head"><h2>L2 Cache</h2><span id="l2Size">0 / 256</span></div><div id="l2Entries" class="entries"></div></article>
+      </div>
+    </section>
+
+    <section id="trace" class="page">
+      <article class="panel form-panel">
+        <div class="panel-head"><h2>Trace Generator</h2></div>
+        <div class="form-grid">
+          <label>Trace Type<select id="traceType"><option>Locality-heavy</option><option>Scan-heavy</option><option>Cyclic</option><option>Random</option></select></label>
+          <label>Number of Requests<input id="traceCount" type="number" min="1" max="1000000" value="200"></label>
+          <label>Unique Data Items<input id="uniqueItems" type="number" min="1" max="100000" value="32"></label>
+          <label>Read Percentage<input id="readPercent" type="number" min="0" max="100" value="70"></label>
+          <label>Random Seed<input id="seed" type="number" value="1"></label>
+        </div>
+        <div class="button-row">
+          <button class="primary generate" data-type="Locality-heavy">Locality Heavy</button>
+          <button class="secondary generate" data-type="Scan-heavy">Scan Heavy</button>
+          <button class="secondary generate" data-type="Cyclic">Cyclic</button>
+          <button class="secondary generate" data-type="Random">Random</button>
+        </div>
+        <hr>
+        <div class="upload-row"><label class="upload"><input id="csvUpload" type="file" accept=".csv,text/csv">Upload CSV Trace</label><button id="downloadTrace" class="secondary">Download Current CSV</button></div>
+      </article>
+    </section>
+
+    <section id="analytics" class="page">
+      <div class="grid-two">
+        <article class="panel"><div class="panel-head"><h2>L1 vs L2 Hits</h2></div><canvas id="l1l2Chart"></canvas></article>
+        <article class="panel"><div class="panel-head"><h2>Hit vs Miss Ratio</h2></div><canvas id="ratioChart"></canvas></article>
+        <article class="panel"><div class="panel-head"><h2>Evictions by Algorithm</h2></div><canvas id="evictionChart"></canvas></article>
+        <article class="panel"><div class="panel-head"><h2>Average Access Cost</h2></div><canvas id="costChart"></canvas></article>
+      </div>
+    </section>
+
+    <section id="history" class="page">
+      <article class="panel">
+        <div class="panel-head history-head"><h2>Request History</h2><div><input id="historySearch" placeholder="Search ID or action"><select id="historyFilter"><option value="all">All results</option><option value="L1 Hit">L1 Hit</option><option value="L2 Hit">L2 Hit</option><option value="Memory Miss">Memory Miss</option></select></div></div>
+        <div class="table-wrap"><table><thead><tr><th>#</th><th>Data ID</th><th>Operation</th><th>L1</th><th>L2</th><th>Final</th><th>Cache Action</th><th>Cost</th></tr></thead><tbody id="historyBody"></tbody></table></div>
+      </article>
+    </section>
+
+    <section id="benchmark" class="page">
+      <article class="panel">
+        <div class="panel-head"><h2>Replacement Algorithm Benchmark</h2><div><button id="runBenchmark" class="primary">Run Benchmark</button><button id="downloadBenchmark" class="secondary">Export CSV</button></div></div>
+        <div class="table-wrap"><table><thead><tr><th>Algorithm</th><th>Total Hits</th><th>Total Misses</th><th>Hit Ratio</th><th>Evictions</th><th>Avg Cost</th><th>Execution Time</th></tr></thead><tbody id="benchmarkBody"></tbody></table></div>
+      </article>
+    </section>
+  </main>
+  <div id="toast" class="toast"></div>
+  <script src="/js/app.js"></script>
+  <script src="/js/dashboard.js"></script>
+  <script src="/js/charts.js"></script>
+  <script src="/js/simulation.js"></script>
+</body>
+</html>
